@@ -80,6 +80,7 @@ footer a{color:var(--yellow)}
 <footer>
  The Green Room is an unlisted, free resource compiled for working comics. Listings are a starting point, not a confirmed schedule — always check each club's own page for current dates and submission details.<br>
  <a href="/">pariscomedy.com</a>
+ <a href="/feedback.html" class="pc-fb-link">Feedback</a>
 </footer>
 
 <script>
@@ -183,5 +184,6 @@ fetch('/data/green-room-clubs.json',{cache:'no-store'})
   document.getElementById('count').textContent='Could not load the club list — try refreshing.';
  });
 </script>
+<script src="/js/pc-feedback.js?v=20261203" defer></script>
 </body>
 </html>
