@@ -426,14 +426,16 @@ function render(L) {
  // not a per-show public button. (Enforced by scripts/site_guard.py R8.)
 
  const tags = `${langTags(L)} <span class="tag show-type">${esc(showType)}</span>`;
+ const _hasImg = !!(L.image_url && /^\/assets\/shows\/[a-z0-9-]+\.(jpg|png|webp)$/.test(L.image_url));
 
  document.getElementById('loading').style.display='none';
  const d=document.getElementById('detail');
  d.style.display='block';
  d.innerHTML = `
  <div class="crumb"><a href="/">Paris Comedy</a> / <a href="/shows.html">Shows</a> / ${esc(L.name || '')}</div>
- ${(L.image_url && /^\/assets\/shows\/[a-z0-9-]+\.(jpg|png|webp)$/.test(L.image_url)) ? `<img class="detail-poster" src="${esc(L.image_url)}" alt="${esc((L.name || 'Show') + ' poster')}" style="display:block;width:100%;max-width:420px;height:auto;border-radius:12px;margin:8px 0 16px">` : `<div class="detail-emoji">${esc(L.emoji || '🎤')}</div>`}
+ ${_hasImg ? '' : `<div class="detail-emoji">${esc(L.emoji || '🎤')}</div>`}
  <h1 class="detail-name">${esc(L.name || L.short_name || 'Show')}</h1>
+ ${_hasImg ? `<img class="detail-poster" src="${esc(L.image_url)}" alt="${esc((L.name || 'Show') + ' poster')}" width="1920" height="960" style="display:block;width:100%;max-width:960px;aspect-ratio:2/1;height:auto;object-fit:cover;border-radius:12px;margin:12px 0 16px">` : ''}
  <div class="detail-venue">${esc(venue)}</div>
  <div class="detail-meta">${esc(days)}${time ? ' · ' + esc(time) : ''}${address ? ' · ' + esc(address) : ''}</div>
  <div class="detail-tag-row">${tags}</div>
