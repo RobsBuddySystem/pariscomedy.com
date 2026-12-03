@@ -394,7 +394,13 @@ function render(L) {
  const time = PC.displayTime(L);   // next confirmed occurrence's time, else template time (js/pc-core.js)
  const showType = (L.show_type || 'showcase').replace(/_/g,' ');
  const description = L.description_en || L.description_fr || '';
- const ticket = L.booking_url || L.show_url || '';
+ // 2026-12-03 (Robert): links from our emails land here with ?date=YYYY-MM-DD and the
+ // ticket button must open THAT night. Else the next future dated night, else booking_url.
+ const _occ = Array.isArray(L.dates) ? L.dates.filter(o => o && o.date && o.url) : [];
+ const _want = new URLSearchParams(window.location.search).get('date') || '';
+ const _todayISO = new Date().toISOString().slice(0, 10);
+ const _pick = _occ.find(o => o.date === _want && o.date >= _todayISO) || _occ.filter(o => o.date >= _todayISO).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+ const ticket = (_pick && _pick.url) || L.booking_url || L.show_url || '';
  const verifiedAt = L.verified_at || '';
  const slug = L.slug || '';
 
@@ -409,7 +415,8 @@ function render(L) {
  // freshness-audit.json verified_24h flag, which suppressed the buy button for
  // editorial shows like FFCN even when their ticket link was live.)
  if (ticket) {
- ctas.push(`<a class="btn-primary" href="${esc(ticket)}" target="_blank" rel="noopener sponsored">Get tickets →</a>`);
+ const _lbl = _pick ? ' · ' + new Date(_pick.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+ ctas.push(`<a class="btn-primary" href="${esc(ticket)}" target="_blank" rel="noopener sponsored">Reserve${esc(_lbl)} →</a>`);
  }
  if (address) {
  ctas.push(`<a class="btn-secondary" href="${esc(mapsLink((address || '') + (city ? ', ' + city : '')))}" target="_blank" rel="noopener">Map / directions →</a>`);
