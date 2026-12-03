@@ -143,6 +143,7 @@ input{width:100%;padding:12px;background:var(--input);border:1px solid var(--bor
 <script>
 let API='';
 let mode='comic';
+document.addEventListener('DOMContentLoaded',function(){if(new URLSearchParams(location.search).get('role')==='booker')setMode('booker');});
 async function apiBase(){if(API)return API;try{const c=await fetch('/api-config.json',{cache:'no-store'}).then(r=>r.json());API=c.api||'';}catch(e){API='';}return API;}
 async function api(path,opts={}){const base=await apiBase();const r=await fetch(base+path,Object.assign({},opts,{headers:Object.assign({'Content-Type':'application/json'},opts.headers||{})}));const j=await r.json().catch(()=>({detail:r.statusText}));if(!r.ok)throw new Error(j.detail||('HTTP '+r.status));return j;}
 function setMode(next){
@@ -179,7 +180,13 @@ async function doAuth(path){
     }
     msg.classList.add('ok');
     msg.textContent=(path.indexOf('register')>=0?'Account created. ':'Signed in. ')+'Redirecting…';
-    const dest=(role==='runner')?'/booker-portal.html':'/performer-portal.html';
+    // 2026-12-03 (Robert): route on the account's REAL role, not the tab. Show runners/admins
+    // land on the show-runner page (programme lineups); ?next=/path returns them where they were.
+    const realRole=(r.role||role);
+    if(realRole==='admin'||realRole==='runner'){localStorage.setItem('booker_token',r.session_token||'');localStorage.setItem('booker_email',email);}
+    const nxt=new URLSearchParams(location.search).get('next')||'';
+    const safeNext=(/^\/[A-Za-z0-9_\-./?=&%]*$/.test(nxt)&&nxt.indexOf('//')<0)?nxt:'';
+    const dest=safeNext||((realRole==='admin'||realRole==='runner')?'/show-runner.html':'/performer-portal.html');
     setTimeout(function(){location.href=dest;},700);
   }catch(e){
     msg.className='msg err';
