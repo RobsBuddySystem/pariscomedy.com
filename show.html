@@ -432,7 +432,7 @@ function render(L) {
  d.style.display='block';
  d.innerHTML = `
  <div class="crumb"><a href="/">Paris Comedy</a> / <a href="/shows.html">Shows</a> / ${esc(L.name || '')}</div>
- <div class="detail-emoji">${esc(L.emoji || '🎤')}</div>
+ ${(L.image_url && /^\/assets\/shows\/[a-z0-9-]+\.(jpg|png|webp)$/.test(L.image_url)) ? `<img class="detail-poster" src="${esc(L.image_url)}" alt="${esc((L.name || 'Show') + ' poster')}" style="display:block;width:100%;max-width:420px;height:auto;border-radius:12px;margin:8px 0 16px">` : `<div class="detail-emoji">${esc(L.emoji || '🎤')}</div>`}
  <h1 class="detail-name">${esc(L.name || L.short_name || 'Show')}</h1>
  <div class="detail-venue">${esc(venue)}</div>
  <div class="detail-meta">${esc(days)}${time ? ' · ' + esc(time) : ''}${address ? ' · ' + esc(address) : ''}</div>
