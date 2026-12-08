@@ -375,7 +375,7 @@ async function populateShowPicker(){
   const sel=document.getElementById('avail-show');
   if(!sel||_showPickerLoaded)return;
   try{
-    const rows=await fetch('/api/listings').then(r=>r.json()).catch(()=>[]);
+    const rows=await fetch((await apiBase())+'/api/listings').then(r=>r.json()).catch(()=>[]);
     const list=Array.isArray(rows)?rows:(rows.listings||[]);
     list.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     list.forEach(s=>{ if(s&&s.id&&s.name){ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o);} });
