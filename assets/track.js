@@ -200,7 +200,10 @@
     // Storage unavailable; ship without session id.
   }
   const params = new URLSearchParams(location.search);
-  const path = location.pathname + location.search;
+  // The email-click token (?ct=) identifies one recipient: it is handled ONLY by /assets/ct.js
+  // (cookie + /api/t, no IP stored) and must never ride into page_views next to the raw IP.
+  const path = location.pathname + location.search
+    .replace(/([?&])ct=[^&]*(&|$)/, function (m, a, b) { return b ? a : ''; });
   const payload = {
     path: path,
     referrer: (document.referrer || '').slice(0, 300),
@@ -239,6 +242,18 @@
     if (document.visibilityState === 'hidden') sendLeave();
   });
   window.addEventListener('pagehide', sendLeave);
+
+  // ---- Email-click attribution (2026-12-09) -------------------------------
+  // Only visitors who arrived from one of our emails (?ct= in the URL, or the first-party
+  // pc_ct cookie set earlier) load the extra file; everybody else downloads nothing.
+  try {
+    if (/(?:^|[?&])ct=/.test(location.search) || /(?:^|;\s*)pc_ct=/.test(document.cookie)) {
+      const ctScript = document.createElement('script');
+      ctScript.src = '/assets/ct.js?v=20261209';
+      ctScript.defer = true;
+      document.head.appendChild(ctScript);
+    }
+  } catch (_) { /* attribution is optional; never break the page */ }
 
   // Resolve API base from /api-config.json if present.
   fetch('/api-config.json', {cache: 'no-store'})
