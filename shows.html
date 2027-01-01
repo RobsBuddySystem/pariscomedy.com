@@ -83,6 +83,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:16px 2
 .ev-lang.fr{background:rgba(236,72,153,.16);color:#f9a8d4}
 .ev-ok{display:inline-block;font-size:12px;font-weight:800;padding:1px 6px;border-radius:6px;margin-top:4px;margin-left:4px;letter-spacing:.04em;background:rgba(201,168,76,.18);color:#e8c96a}
 .regular{margin-top:28px;font-size:14px;color:var(--muted)}.regular h2{font-size:16px;color:var(--text);margin-bottom:6px}.regular ul{list-style:none;margin-top:10px}.regular li{padding:10px 0;border-top:1px solid var(--border)}.regular li a{color:var(--text);font-weight:700}.regular li span{display:block;font-size:13px}
+.regular#showPages a{display:block;min-height:44px}#showPages a span{font-weight:400;color:var(--muted)}
 .cell-empty{font-size:12px;color:var(--dim);margin-top:auto;font-style:italic}
 @media(max-width:640px){.hero{padding:38px 16px 4px}.month{min-width:150px;font-size:18px}
   /* Phone: a vertical agenda instead of a 7-column grid scrolled sideways. Past days, blank days and days with no show are
@@ -170,6 +171,7 @@ main{min-height:90vh}.calscroll{min-height:760px}
     <div class="cal" id="cal"></div>
   </div>
   <div class="regular" id="regularNights"></div>
+  <!--show-pages--><div class="regular" id="showPages"><h2>Show pages: dates and tickets</h2><ul><li><a href="/shows/comedy-crush.html" data-slug="comedy-crush">Comedy Crush Wednesday Show<span>Les Cariatiades</span></a></li><li><a href="/shows/coucou-friday.html" data-slug="coucou-friday">English Stand-Up Comedy in Paris — Friday Night Show<span>La Pomme d&#x27;Eve</span></a></li><li><a href="/shows/french-fried-comedy-night.html" data-slug="ffcn">French Fried Comedy Night<span>MAMA Comedy Club</span></a></li><li><a href="/shows/green-light.html" data-slug="green-light">Green Light Comedy<span>Les Marquises</span></a></li><li><a href="/shows/green-mic-sunday.html" data-slug="green-mic-sunday">Green Mic Comedy Show<span>ENVOLE MOI</span></a></li></ul></div><!--/show-pages-->
 </div>
 </main>
 
@@ -243,6 +245,13 @@ function timeOfDayBucket(timeStr){
   if (h>=12 && h<17) return 'afternoon';
   if (h>=17 && h<21) return 'evening';
   return 'late'; // 21:00-23:59 or 00:00-03:59
+}
+
+// A show with its own page is linked there (the list under the calendar, written by the daily job); the rest use show.html.
+function showHref(slug){
+  if(!slug) return '#';
+  const own = document.querySelector('#showPages a[data-slug="'+CSS.escape(slug)+'"]');
+  return own ? own.getAttribute('href') : '/show.html?slug='+encodeURIComponent(slug);
 }
 
 // Raw matches for one exact calendar date, before the late-night shift.
@@ -324,7 +333,7 @@ function render(){
     capped.forEach(it=>{
       const s = it.show;
       const a=document.createElement('a'); a.className='ev';
-      a.href = s.slug ? ('/show.html?slug='+encodeURIComponent(s.slug)) : '#';
+      a.href = showHref(s.slug);
       a.innerHTML = `<div class="ev-time">${it.time||''}</div>`
         + `<div class="ev-name">${s.name}</div>`
         + (s.venue?`<div class="ev-venue">${s.venue}</div>`:'')
@@ -357,7 +366,7 @@ function renderRegular(){
   host.innerHTML = '<h2>Regular nights &mdash; dates not confirmed yet</h2><p>These shows run on a regular night but we have no confirmed date for them right now. Check the show page before you go.</p><ul>'
     + rows.map(function(s){
         const when = (s.days||[]).join(' / ') + (s.time ? ' &middot; '+s.time : '');
-        return '<li><a href="'+(s.slug?('/show.html?slug='+encodeURIComponent(s.slug)):'#')+'">'+s.name+'</a> <span>'+when+(s.venue?' &middot; '+s.venue:'')+'</span></li>';
+        return '<li><a href="'+showHref(s.slug)+'">'+s.name+'</a> <span>'+when+(s.venue?' &middot; '+s.venue:'')+'</span></li>';
       }).join('') + '</ul>';
 }
 function scrollToToday(){
